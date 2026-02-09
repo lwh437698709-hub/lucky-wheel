@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>2026 萌友年会大抽奖</title>
+    <style>
+        :root {
+            --primary-color: #FFD700;
+            --bg-color: #FFF9E6; /* 柔和的浅黄底色 */
+            --text-color: #5D4037; /* 温暖的咖啡色文字 */
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            font-family: "Microsoft YaHei", "ZCOOL KuaiLe", sans-serif;
+            color: var(--text-color);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 2px 2px 0px #fff;
+            margin-bottom: 20px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 15px 0 #F1C40F, 0 20px 30px rgba(0,0,0,0.1);
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 10px solid #5D4037;
+            transition: transform 6s cubic-bezier(0.15, 0, 0.1, 1);
+        }
+
+        /* 装饰性的外圈圆点 */
+        .wheel-container::after {
+            content: "";
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 4px dashed #5D4037;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* 可爱风针筒指针 */
+        .pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+        }
+
+        .pointer-arrow {
+            width: 40px;
+            height: 60px;
+            background: #E74C3C;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            border-radius: 5px;
+        }
+
+        /* 转盘中心的可爱装饰 */
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            background: #5D4037;
+            border: 5px solid #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-draw {
+            margin-top: 50px;
+            padding: 15px 60px;
+            font-size: 24px;
+            font-weight: bold;
+            background-color: #FF7675;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #D63031;
+            transition: all 0.1s;
+        }
+
+        .btn-draw:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #D63031;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>✨ 2026 锦鲤抽奖 ✨</h1>
+    
+    <div class="wheel-container">
+        <div class="pointer"><div class="pointer-arrow"></div></div>
+        <div class="center-circle">⚡</div> <canvas id="wheel" width="600" height="600"></canvas>
+    </div>
+
+    <button class="btn-draw" onclick="spinWheel()">点击开运！</button>
+
+    <script>
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        
+        // 奖品配置
+        const prizes = [
+            { name: '特等奖', label: '8888红包 🧧', color: '#FFE066', prob: 5 },
+            { name: '一等奖', label: '5g金条 💰', color: '#FAB1A0', prob: 10 },
+            { name: '二等奖', label: '2g金条 🪙', color: '#81ECEC', prob: 20 },
+            { name: '三等奖', label: '888红包 🧧', color: '#74B9FF', prob: 30 },
+            { name: '安慰奖', label: '520红包 🍬', color: '#A29BFE', prob: 35 }
+        ];
+
+        function drawWheel() {
+            let startAngle = 0;
+            prizes.forEach((prize) => {
+                const sliceAngle = (prize.prob / 100) * 2 * Math.PI;
+                
+                // 画扇区
+                ctx.beginPath();
+                ctx.fillStyle = prize.color;
+                ctx.moveTo(300, 300);
+                ctx.arc(300, 300, 300, startAngle, startAngle + sliceAngle);
+                ctx.fill();
+                
+                // 画描边（手绘感）
+                ctx.strokeStyle = '#5D4037';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // 画文字和图标
+                ctx.save();
+                ctx.translate(300, 300);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#5D4037";
+                
+                // 奖项名
+                ctx.font = "bold 24px Microsoft YaHei";
+                ctx.fillText(prize.name, 260, -10);
+                
+                // 奖品内容
+                ctx.font = "18px Microsoft YaHei";
+                ctx.fillText(prize.label, 260, 25);
+                
+                ctx.restore();
+                startAngle += sliceAngle;
+            });
+        }
+
+        let isSpinning = false;
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const baseSpins = 10 * 360; // 转多几圈才够萌
+            const targetProbSum = 0; // 特等奖是第一个
+            const targetAngleWidth = (prizes[0].prob / 100) * 360;
+            
+            // 停在特等奖扇区内的随机位置（避开边缘，更真实）
+            const stopAngle = 360 - (targetAngleWidth / 2) - 90; 
+            const finalRotation = baseSpins + stopAngle + (Math.random() * 10 - 5);
+            
+            canvas.style.transform = `rotate(${finalRotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                // 弹窗也要可爱
+                alert("🎊 太棒啦！🎊\n恭喜你获得：特等奖 (8888红包)");
+            }, 6000);
+        }
+
+        drawWheel();
+    </script>
+</body>
+</html>
